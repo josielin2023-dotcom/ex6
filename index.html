@@ -13,6 +13,8 @@
 <link href="css/ex6.css" rel="stylesheet" type="text/css">
 <script type="text/javascript" src="https://code.jquery.com/jquery-latest.min.js"></script>
 <script type="text/javascript" src="js/ex6.js"></script>
+<script type="text/javascript" src="js/main.js" defer></script>
+
 </head>
 
 <body id="gototop">
@@ -33,20 +35,13 @@
 <!--nav-->
 <nav></nav>
 
+
 <!-- swiper -->
 <div class="swiper mySwiper">
     <div class="swiper-wrapper">
         <div class="swiper-slide">
-            <video class="slideVideo" autoplay muted loop playsinline preload="metadata">
-                    <source src="images/sea.mp4" type="video/mp4">
-            </video>
+            <img src="images/flower.png" alt="hero">
             <h1>imagination</h1>
-        </div>
-        <div class="swiper-slide">
-            <video class="slideVideo" autoplay muted loop playsinline preload="metadata">
-                    <source src="images/flower.mp4" type="video/mp4">
-            </video>
-            <h1>dream</h1>
         </div>
     </div>
     <div class="swiper-button-next"></div>
@@ -54,25 +49,46 @@
     <div class="swiper-pagination"></div>
 </div>
 
+
 <!--menu-->
 <section>
     <h1>more details</h1>
     
     <!--aside-->
     <aside>
-        <div class="list" data-file="sea">風景</div>
+        <div class="list active" data-file="sea">風景</div>
         <div class="list" data-file="insect">昆蟲</div>
         <div class="list" data-file="flower">花朵</div>
     </aside>
 
     <!--article-->
     <article>
-        <!--content-->
-        <div class="content"></div>
-        <!--content-->
-        <div class="content"></div>
-        <!--content-->
-        <div class="content"></div>
+       <!--裝入容器位置-->
+    <div class="content" id="content">
+        <p id="status">載入中…</p>
+    </div>
+
+    <!--html結構-->
+        <template id="card-template">
+            <!--card-->
+            <div class="card">
+                <a data-field="link">
+                    
+                    
+                    <div class="imagebox">
+                        <img data-field="image" >
+                    </div>
+                    
+                    
+                    <h3 data-field="title"></h3>
+                    <span data-field="material"></span><br>
+                    <span data-field="size"></span><br>
+                    <span data-field="year"></span>
+                </a>
+            </div>
+
+</template>
+
     </article>
 </section>
 

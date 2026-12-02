@@ -17,12 +17,12 @@ $(document).ready(function(){
 	});
 
 //click event
-	$(".list").click(function(){
-    $(this).addClass("ch_bg").siblings().removeClass("ch_bg");
-    getcon('js/list.json', $(this).data("file"));
-		var _index = $(this).index();
-		$(".content").stop(true, true).hide().eq(_index).fadeIn(600); 
-	});
+	//$(".list").click(function(){
+    //$(this).addClass("ch_bg").siblings().removeClass("ch_bg");
+    //getcon('js/list.json', $(this).data("file"));
+		//var _index = $(this).index();
+		//$(".content").stop(true, true).hide().eq(_index).fadeIn(600); 
+	//});
 
 //JSON
 function getcon(filename, type) {
@@ -56,8 +56,8 @@ function getcon(filename, type) {
 }
 
 //first but
-$(".list").eq(0).addClass("ch_bg");
-$(".list").eq(0).click();
+//$(".list").eq(0).addClass("ch_bg");
+//$(".list").eq(0).click();
 
 //swiper
 	var swiper = new Swiper('.mySwiper', {

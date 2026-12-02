@@ -159,6 +159,12 @@ aside .list{
 	cursor:pointer;
 }
 
+.list.active{
+    border-top: solid 5px var(--textcolor);
+	cursor:pointer;
+}
+
+
 aside .ch_bg{
 	border-top: solid 5px var(--textcolor);
 }
