@@ -1,118 +1,396 @@
+
 // =========================================
-// 設定區（只需要改這裡）
+// WHAT TO EAT
+// GOOGLE SHEET DATA SYSTEM
 // =========================================
+
+
+// =========================================
+// 01. API SETTINGS
+// =========================================
+
 const API_URL = 'https://script.google.com/macros/s/AKfycbzB35lMOQvZg12fm1UVAm4skxg7ZVsokZ4_PcWUXBPpVGzpQhD6L_VeE6YnZ8NCuap4/exec';
 
 
 // =========================================
-// 功能一：Google Sheet 卡片＋分類切換
-// 只在有 #list 和 #card-template 的頁面執行
+// 02. INITIALIZE CARDS
 // =========================================
+
 function initCards() {
-  const container = document.querySelector('#content');
-  const template = document.querySelector('#card-template');
-  const tabs = document.querySelectorAll('aside .list');
 
-  // 這一頁沒有卡片區塊 → 直接結束，不會報錯
-  if (!container || !template) return;
+    const container = document.querySelector("#content");
 
-  let allData = [];
+    const template = document.querySelector("#card-template");
 
-  // ---------- 抓資料（只抓一次）----------
-  async function loadData() {
-    try {
-      const res = await fetch(API_URL);
-      allData = await res.json();
+    const tabs = document.querySelectorAll("aside .list");
 
-      if (tabs.length > 0) {
-        // 有分類標籤：顯示 active 的那一類，沒有就選第一個
-        const activeTab = document.querySelector('aside .list.active') || tabs[0];
-        activeTab.classList.add('active');
-        render(activeTab.dataset.file);
-      } else {
-        // 沒有分類標籤的頁面：全部顯示
-        render(null);
-      }
-    } catch (err) {
-      container.textContent = '資料載入失敗，請稍後再試';
-      console.error(err);
-    }
-  }
 
-  // ---------- 依分類畫卡片 ----------
-  function render(type) {
-    container.innerHTML = '';
+    // 沒有卡片區塊就不執行
 
-    const items = type
-      ? allData.filter(en => en.type === type)
-      : allData;
+    if (!container || !template) return;
 
-    if (items.length === 0) {
-      container.textContent = '這個分類還沒有作品';
-      return;
+
+    let allData = [];
+
+    let currentType = null;
+
+
+    // =====================================
+    // 03. LOADING MESSAGE
+    // =====================================
+
+    function showLoading() {
+
+        container.innerHTML = `
+            <div class="loading">
+                <span class="loading-icon">✳</span>
+                <p>正在準備今日菜單...</p>
+            </div>
+        `;
+
     }
 
-    items.forEach(en => {
-      const card = template.content.cloneNode(true);
 
-      card.querySelectorAll('[data-field]').forEach(el => {
-        const value = en[el.dataset.field] ?? '';
-        if (el.tagName === 'IMG') {
-          el.src = safeUrl(value);
-          el.alt = en.title || '';
-        } else if (el.tagName === 'A') {
-          el.href = safeUrl(value);
-        } else {
-          el.textContent = value;
+    // =====================================
+    // 04. ERROR MESSAGE
+    // =====================================
+
+    function showError() {
+
+        container.innerHTML = `
+            <div class="error-message">
+                <p>哎呀！菜單暫時無法載入。</p>
+                <p>請稍後重新整理頁面。</p>
+            </div>
+        `;
+
+    }
+
+
+    // =====================================
+    // 05. EMPTY MESSAGE
+    // =====================================
+
+    function showEmpty() {
+
+        container.innerHTML = `
+            <div class="empty-message">
+                <p>✳</p>
+                <p>這個分類目前還沒有美味提案。</p>
+                <p>敬請期待下一道料理！</p>
+            </div>
+        `;
+
+    }
+
+
+    // =====================================
+    // 06. LOAD GOOGLE SHEET
+    // =====================================
+
+    async function loadData() {
+
+        showLoading();
+
+        try {
+
+            const response = await fetch(API_URL);
+
+            if (!response.ok) {
+
+                throw new Error("API Error: " + response.status);
+
+            }
+
+            const data = await response.json();
+
+
+            // 確認資料格式
+
+            if (!Array.isArray(data)) {
+
+                throw new Error("Invalid data format");
+
+            }
+
+
+            allData = data;
+
+
+            // 預設顯示 active 分類
+
+            if (tabs.length > 0) {
+
+                const activeTab =
+                    document.querySelector("aside .list.active") || tabs[0];
+
+                tabs.forEach(tab => {
+
+                    tab.classList.remove("active");
+
+                });
+
+                activeTab.classList.add("active");
+
+                currentType = activeTab.dataset.file;
+
+                render(currentType);
+
+            } else {
+
+                render(null);
+
+            }
+
+
+        } catch (error) {
+
+            console.error("Google Sheet Error:", error);
+
+            showError();
+
         }
-      });
 
-      container.appendChild(card);
+    }
+
+
+    // =====================================
+    // 07. RENDER CARDS
+    // =====================================
+
+    function render(type) {
+
+        container.innerHTML = "";
+
+
+        // 分類篩選
+
+        const items = type
+
+            ? allData.filter(item => {
+
+                return String(item.type || "").trim() === type;
+
+            })
+
+            : allData;
+
+
+        // 沒有資料
+
+        if (items.length === 0) {
+
+            showEmpty();
+
+            return;
+
+        }
+
+
+        // 逐筆產生卡片
+
+        items.forEach((item, index) => {
+
+            const card = template.content.cloneNode(true);
+
+
+            // 卡片欄位
+
+            card.querySelectorAll("[data-field]").forEach(el => {
+
+                const field = el.dataset.field;
+
+                const value = item[field] ?? "";
+
+
+                // =================================
+                // IMAGE
+                // =================================
+
+                if (el.tagName === "IMG") {
+
+                    const imageUrl = safeUrl(value, "");
+
+                    if (imageUrl) {
+
+                        el.src = imageUrl;
+
+                        el.alt = item.title || "美食照片";
+
+                        el.addEventListener("error", function () {
+
+                            const imageBox = this.closest(".imagebox");
+
+                            if (imageBox) {
+
+                                imageBox.style.display = "none";
+
+                            }
+
+                        });
+
+                    } else {
+
+                        const imageBox = el.closest(".imagebox");
+
+                        if (imageBox) {
+
+                            imageBox.style.display = "none";
+
+                        }
+
+                    }
+
+                }
+
+
+                // =================================
+                // LINK
+                // =================================
+
+                else if (el.tagName === "A") {
+
+                    const link = safeUrl(value, "#");
+
+                    el.href = link;
+
+                    if (link === "#") {
+
+                        el.removeAttribute("target");
+
+                        el.removeAttribute("rel");
+
+                    }
+
+                }
+
+
+                // =================================
+                // TEXT
+                // =================================
+
+                else {
+
+                    el.textContent = value;
+
+                }
+
+            });
+
+
+            // =================================
+            // CARD NUMBER
+            // =================================
+
+            const number = card.querySelector(".card-number");
+
+            if (number) {
+
+                number.textContent =
+                    "NO. " + String(index + 1).padStart(3, "0");
+
+            }
+
+
+            // =================================
+            // APPEND
+            // =================================
+
+            container.appendChild(card);
+
+        });
+
+    }
+
+
+    // =====================================
+    // 08. CATEGORY SWITCH
+    // =====================================
+
+    tabs.forEach(tab => {
+
+        tab.addEventListener("click", function () {
+
+            // 避免重複點擊同一分類
+
+            if (currentType === this.dataset.file) return;
+
+
+            // 更新分類狀態
+
+            tabs.forEach(item => {
+
+                item.classList.remove("active");
+
+            });
+
+            this.classList.add("active");
+
+
+            // 更新目前分類
+
+            currentType = this.dataset.file;
+
+
+            // 重新顯示卡片
+
+            render(currentType);
+
+        });
+
     });
-  }
 
-  // ---------- 點標籤切換 ----------
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      render(tab.dataset.file);
-    });
-  });
 
-  loadData();
+    // =====================================
+    // 09. START
+    // =====================================
+
+    loadData();
+
 }
 
 
 // =========================================
-// 功能二：（範例）之後要加的功能照這個格式寫
+// 10. SAFE URL
 // =========================================
-// function initMenu() {
-//   const btn = document.querySelector('.hamburger');
-//   const menu = document.querySelector('nav');
-//   if (!btn || !menu) return;     // 這一頁沒有 → 跳過
-//
-//   btn.addEventListener('click', () => {
-//     menu.classList.toggle('open');
-//   });
-// }
 
+function safeUrl(url, fallback = "#") {
 
-// =========================================
-// 共用工具
-// =========================================
-function safeUrl(url) {
-  try {
-    const u = new URL(url);
-    return ['http:', 'https:'].includes(u.protocol) ? u.href : '#';
-  } catch {
-    return '#';
-  }
+    if (typeof url !== "string" || !url.trim()) {
+
+        return fallback;
+
+    }
+
+    try {
+
+        const parsed = new URL(
+            url.trim(),
+            window.location.href
+        );
+
+        if (
+            parsed.protocol === "http:" ||
+            parsed.protocol === "https:"
+        ) {
+
+            return parsed.href;
+
+        }
+
+        return fallback;
+
+    } catch (error) {
+
+        return fallback;
+
+    }
+
 }
 
 
 // =========================================
-// 啟動：每一頁都會跑，但各功能會自己判斷要不要執行
+// 11. START
 // =========================================
+
 initCards();
-// initMenu();

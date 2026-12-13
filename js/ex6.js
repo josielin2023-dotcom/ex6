@@ -1,82 +1,144 @@
-// JavaScript Document
 
-$(document).ready(function(){
-//load
-	$("nav").load("nav.html");
-	$("footer").load("footer.html");
+// =========================================
+// WHAT TO EAT
+// EX6 - COMMON FUNCTIONS
+// =========================================
 
-//menu
-	$(".menu").click(function(){ 
-		$("nav").slideToggle();
-	});
+$(document).ready(function () {
 
-//menu rwd
-	$(window).on('load resize',function(){
-		var a_w = document.body.clientWidth;
-		if(a_w >= 768) $("nav").show(); else $("nav").hide();
-	});
 
-//click event
-	//$(".list").click(function(){
-    //$(this).addClass("ch_bg").siblings().removeClass("ch_bg");
-    //getcon('js/list.json', $(this).data("file"));
-		//var _index = $(this).index();
-		//$(".content").stop(true, true).hide().eq(_index).fadeIn(600); 
-	//});
+    // =====================================
+    // 01. LOAD NAVIGATION
+    // =====================================
 
-//JSON
-function getcon(filename, type) {
-	
-	$.getJSON(filename, function(data){
-		
-		$(".content").empty();
-		
-		$.each(data, function(index, en){	
-		
-      var html = '<!--card-->';
-      html +='<div class="card">';
-      html +='<a href="#">';
-      html +='<div class="imgbox">';
-      html +='<img src="'+en.image+'">';
-      html +='</div>';
-      html +='<h3>'+en.title+'</h3>';
-      html +='<span>'+en.material+'</span><br>';
-      html +='<span>'+en.size+'</span><br>';
-      html +='<span>'+en.year+'</span><br>';
-      html +='</a>';
-      html +='</div>' //最後不用分號
+    $("nav").load("nav.html", function (response, status) {
 
-      if(en.type == type){
-		    $(".content").append(html);
-		  }
-		
-		});
-	});
-	return false;
-}
+        if (status === "error") {
 
-//first but
-//$(".list").eq(0).addClass("ch_bg");
-//$(".list").eq(0).click();
+            console.error("Navigation loading failed");
 
-//swiper
-	var swiper = new Swiper('.mySwiper', {
-        speed:3000,
-		spaceBetween: 0,
-        centeredSlides: true,
-        autoplay: {
-          delay: 5000,
-          disableOnInteraction: false,
-        },
-        pagination: {
-          el: '.swiper-pagination',
-          clickable: true,
-        },
-        navigation: {
-          nextEl: '.swiper-button-next',
-          prevEl: '.swiper-button-prev',
-        },
-      });
+        }
+
+    });
+
+
+    // =====================================
+    // 02. LOAD FOOTER
+    // =====================================
+
+    $("footer").load("footer.html", function (response, status) {
+
+        if (status === "error") {
+
+            console.error("Footer loading failed");
+
+        }
+
+    });
+
+
+    // =====================================
+    // 03. MOBILE MENU
+    // =====================================
+
+    const menuBtn = $("#menuBtn");
+    const nav = $("#nav");
+
+
+    menuBtn.on("click", function () {
+
+        const isOpen = nav.hasClass("show");
+
+        nav.toggleClass("show");
+
+        menuBtn.attr("aria-expanded", !isOpen);
+
+    });
+
+
+    // 點擊導覽連結後關閉選單
+
+    nav.on("click", "a", function () {
+
+        if (window.innerWidth <= 768) {
+
+            nav.removeClass("show");
+
+            menuBtn.attr("aria-expanded", "false");
+
+        }
+
+    });
+
+
+    // =====================================
+    // 04. RESPONSIVE NAV
+    // =====================================
+
+    $(window).on("resize", function () {
+
+        if (window.innerWidth > 768) {
+
+            nav.removeClass("show");
+
+            menuBtn.attr("aria-expanded", "false");
+
+        }
+
+    });
+
+
+    // =====================================
+    // 05. SWIPER
+    // =====================================
+
+    const slideCount = $(".mySwiper .swiper-slide").length;
+
+    if (typeof Swiper !== "undefined" && slideCount > 0) {
+
+        const swiper = new Swiper(".mySwiper", {
+
+            speed: 1000,
+
+            loop: slideCount > 1,
+
+            effect: "fade",
+
+            fadeEffect: {
+                crossFade: true
+            },
+
+            autoplay: slideCount > 1 ? {
+
+                delay: 5000,
+
+                disableOnInteraction: false
+
+            } : false,
+
+            pagination: {
+
+                el: ".swiper-pagination",
+
+                clickable: true
+
+            },
+
+        });
+
+    }
+
+
+    // =====================================
+    // 06. IMAGE FALLBACK
+    // =====================================
+
+    // Hero 圖片載入失敗時顯示底色
+    $(".swiper-slide > img").on("error", function () {
+
+        $(this).hide();
+
+    });
+
 
 });
-
