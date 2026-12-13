@@ -96,35 +96,26 @@ $(document).ready(function () {
 
     if (typeof Swiper !== "undefined" && slideCount > 0) {
 
-        const swiper = new Swiper(".mySwiper", {
+       const swiper = new Swiper(".swiper", {
+    loop: true,
 
-            speed: 1000,
+    autoplay: {
+        delay: 3000,
+        disableOnInteraction: false
+    },
 
-            loop: slideCount > 1,
+    effect: "fade",
+    fadeEffect: {
+        crossFade: true
+    },
 
-            effect: "fade",
+    speed: 1000,
 
-            fadeEffect: {
-                crossFade: true
-            },
-
-            autoplay: slideCount > 1 ? {
-
-                delay: 5000,
-
-                disableOnInteraction: false
-
-            } : false,
-
-            pagination: {
-
-                el: ".swiper-pagination",
-
-                clickable: true
-
-            },
-
-        });
+    pagination: {
+        el: ".swiper-pagination",
+        clickable: true
+    }
+});
 
     }
 
